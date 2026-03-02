@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline';" />
+    <title>MoMo Truck | Active Now</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --accent: #6366f1;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --error: #f87171;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Top Bar ── */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+            -webkit-app-region: drag;
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            -webkit-app-region: no-drag;
+        }
+
+        .topbar-logo .icon {
+            font-size: 20px;
+        }
+
+        .topbar-logo .name {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .topbar-logo .version {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .topbar-spacer {
+            flex: 1;
+        }
+
+        .license-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #22c55e12;
+            border: 1px solid #22c55e30;
+            border-radius: 100px;
+            padding: 5px 14px;
+            font-size: 12px;
+            color: var(--success);
+            -webkit-app-region: no-drag;
+        }
+
+        .license-badge.offline {
+            background: #fbbf2412;
+            border-color: #fbbf2430;
+            color: var(--warning);
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .3
+            }
+        }
+
+        .sync-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 5px 12px;
+            cursor: pointer;
+            -webkit-app-region: no-drag;
+            transition: border-color .2s, color .2s;
+        }
+
+        .sync-btn:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        /* ── Main Layout ── */
+        .layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 220px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 20px 12px;
+            flex-shrink: 0;
+        }
+
+        .nav-section {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin: 16px 8px 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--muted);
+            transition: background .15s, color .15s;
+            user-select: none;
+        }
+
+        .nav-item.active,
+        .nav-item:hover {
+            background: #ffffff08;
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: #6366f115;
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* ── Content ── */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .page-sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        /* ── Cards ── */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #6366f108, transparent);
+            pointer-events: none;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .card-value.green {
+            color: var(--success);
+        }
+
+        .card-value.yellow {
+            color: var(--warning);
+        }
+
+        .card-value.red {
+            color: var(--error);
+        }
+
+        /* ── License Info Table ── */
+        .info-table {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .info-row {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-key {
+            width: 200px;
+            padding: 14px 20px;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .info-val {
+            padding: 14px 20px;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 100px;
+            padding: 3px 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pill.green {
+            background: #22c55e15;
+            color: var(--success);
+            border: 1px solid #22c55e30;
+        }
+
+        .pill.yellow {
+            background: #fbbf2415;
+            color: var(--warning);
+            border: 1px solid #fbbf2430;
+        }
+
+        /* ── Offline banner ── */
+        .offline-banner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: #fbbf2410;
+            border: 1px solid #fbbf2430;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: var(--warning);
+        }
+
+        .offline-banner.show {
+            display: flex;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top bar -->
+    <div class="topbar">
+        <div class="topbar-logo">
+            <span class="icon">🚛</span>
+            <div>
+                <div class="name">MoMo Truck</div>
+                <div class="version">v1.0.0</div>
+            </div>
+        </div>
+        <div class="topbar-spacer"></div>
+        <div class="license-badge" id="licenseBadge">
+            <span class="dot"></span>
+            <span id="badgeText">Validating…</span>
+        </div>
+        <button class="sync-btn" onclick="doSync()">↻ Sync</button>
+    </div>
+
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="nav-section">Main</div>
+            <div class="nav-item active" onclick="showPage('dashboard')">
+                <span class="nav-icon">📊</span> Dashboard
+            </div>
+            <div class="nav-item" onclick="showPage('license')">
+                <span class="nav-icon">🔑</span> License
+            </div>
+            <div class="nav-item" onclick="showPage('tracking')">
+                <span class="nav-icon">📍</span> Tracking
+            </div>
+            <div class="nav-item" onclick="showPage('reports')">
+                <span class="nav-icon">📄</span> Reports
+            </div>
+
+            <div class="nav-section">Account</div>
+            <div class="nav-item" onclick="showPage('settings')">
+                <span class="nav-icon">⚙️</span> Settings
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+
+            <!-- Dashboard Page -->
+            <div class="page active" id="page-dashboard">
+                <h2>Dashboard</h2>
+                <p class="page-sub">Welcome to MoMo Truck</p>
+
+                <div id="offlineBanner" class="offline-banner">
+                    ⚠️ Offline Mode — <strong id="offlineDaysLeft">–</strong> days remaining before reconnection
+                    required.
+                </div>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-label">License Status</div>
+                        <div class="card-value green" id="stat-status">Active</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">Plan</div>
+                        <div class="card-value" id="stat-plan">–</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">Expires In</div>
+                        <div class="card-value" id="stat-expires">–</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">Offline Days Left</div>
+                        <div class="card-value yellow" id="stat-offline">–</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- License Page -->
+            <div class="page" id="page-license">
+                <h2>License Details</h2>
+                <p class="page-sub">Your cryptographically secured license information</p>
+                <div class="info-table" id="licenseTable">
+                    <div class="info-row">
+                        <div class="info-key">License Key</div>
+                        <div class="info-val" id="li-key">–</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-key">Company</div>
+                        <div class="info-val" id="li-company">–</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-key">Plan</div>
+                        <div class="info-val" id="li-plan">–</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-key">Status</div>
+                        <div class="info-val"><span class="pill green" id="li-status">Active</span></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-key">Mode</div>
+                        <div class="info-val"><span class="pill" id="li-mode">Online</span></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-key">Expires At</div>
+                        <div class="info-val" id="li-expires">–</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-key">Offline Days</div>
+                        <div class="info-val" id="li-offline-days">–</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tracking Page -->
+            <div class="page" id="page-tracking">
+                <h2>Tracking</h2>
+                <p class="page-sub">Your tracking module content goes here.</p>
+                <div class="card" style="text-align:center;padding:60px">
+                    <div style="font-size:48px;margin-bottom:16px">📍</div>
+                    <p style="color:var(--muted)">Tracking module — integrate your business logic here.</p>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div class="page" id="page-reports">
+                <h2>Reports</h2>
+                <p class="page-sub">Your reports module content goes here.</p>
+                <div class="card" style="text-align:center;padding:60px">
+                    <div style="font-size:48px;margin-bottom:16px">📄</div>
+                    <p style="color:var(--muted)">Reports module — integrate your business logic here.</p>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="page-settings">
+                <h2>Settings</h2>
+                <p class="page-sub">Application configuration</p>
+                <div class="card">
+                    <div class="card-label">Server URL</div>
+                    <div style="font-size:13px;color:var(--muted);margin-top:8px" id="serverUrl">–</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + id).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function daysUntil(isoDate) {
+            const diff = new Date(isoDate) - new Date();
+            return Math.max(0, Math.ceil(diff / 86400000));
+        }
+
+        function applyLicenseStatus(status) {
+            if (!status?.valid) return;
+
+            const { payload, offlineMode, offlineDaysLeft, expiresAt, planName } = status;
+
+            // Badge
+            const badge = document.getElementById('licenseBadge');
+            const badgeText = document.getElementById('badgeText');
+            if (offlineMode) {
+                badge.className = 'license-badge offline';
+                badgeText.textContent = `Offline · ${offlineDaysLeft}d left`;
+            } else {
+                badge.className = 'license-badge';
+                badgeText.textContent = `Active · ${planName ?? 'N/A'}`;
+            }
+
+            // Offline banner
+            const banner = document.getElementById('offlineBanner');
+            if (offlineMode) {
+                banner.classList.add('show');
+                document.getElementById('offlineDaysLeft').textContent = offlineDaysLeft;
+            } else {
+                banner.classList.remove('show');
+            }
+
+            // Stats
+            document.getElementById('stat-plan').textContent = planName ?? '–';
+            document.getElementById('stat-expires').textContent = `${daysUntil(expiresAt)} days`;
+            document.getElementById('stat-offline').textContent = offlineDaysLeft ?? '–';
+
+            // License details
+            if (payload) {
+                document.getElementById('li-key').textContent = (payload.license_key ?? '–').substring(0, 20) + '…';
+                document.getElementById('li-company').textContent = payload.company_name ?? '–';
+                document.getElementById('li-plan').textContent = payload.plan_name ?? '–';
+                document.getElementById('li-expires').textContent = new Date(payload.expires_at).toLocaleDateString();
+                document.getElementById('li-offline-days').textContent = payload.offline_days + ' days';
+
+                const modeEl = document.getElementById('li-mode');
+                modeEl.textContent = offlineMode ? 'Offline' : 'Online';
+                modeEl.className = offlineMode ? 'pill yellow' : 'pill green';
+            }
+            if (status.decoded) {
+                const info = status.decoded;
+                const footerStatusElement = document.getElementById('footerStatus');
+                if (footerStatusElement) {
+                    footerStatusElement.textContent = `Authenticated as: ${info.user_email || 'MoMo User'}`;
+                }
+            }
+        }
+
+        async function doSync() {
+            const result = await window.licenseAPI.refresh();
+            if (!result.success && result.status !== 'offline') {
+                window.licenseAPI.goToActivation();
+            }
+        }
+
+        // Receive status from main process
+        window.licenseAPI.onLicenseStatus(applyLicenseStatus);
+        window.licenseAPI.onSyncResult((r) => {
+            if (r.success) applyLicenseStatus(r);
+        });
+
+        // Initial fetch
+        window.licenseAPI.getStatus().then(applyLicenseStatus);
+    </script>
+</body>
+
+</html>

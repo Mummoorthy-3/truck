@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline';" />
+    <title>MoMo Truck | Activation Required</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --accent: #6366f1;
+            --accent-h: #818cf8;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --error: #f87171;
+            --success: #34d399;
+            --warning: #fbbf24;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% -20%, #6366f130 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, #0ea5e920 0%, transparent 55%);
+            pointer-events: none;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px 40px;
+            width: 440px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 25px 60px #0008, 0 0 0 1px #ffffff08;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent), #0ea5e9);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo span {
+            font-size: 12px;
+            color: var(--muted);
+            display: block;
+            font-weight: 400;
+        }
+
+        .section-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            background: linear-gradient(90deg, #f1f5f9, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: 'Inter', monospace;
+            transition: border-color .2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px #6366f120;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .help {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .15s;
+            letter-spacing: .01em;
+        }
+
+        .btn:active {
+            transform: scale(.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #0ea5e9);
+            color: white;
+            box-shadow: 0 4px 20px #6366f140;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 30px #6366f160;
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .alert.error {
+            background: #ef444410;
+            border: 1px solid #ef4444;
+            color: var(--error);
+        }
+
+        .alert.success {
+            background: #34d39910;
+            border: 1px solid #34d399;
+            color: var(--success);
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff40;
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 24px;
+        }
+
+        .shield-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #22c55e10;
+            border: 1px solid #22c55e30;
+            border-radius: 100px;
+            padding: 4px 12px;
+            font-size: 11px;
+            color: var(--success);
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div class="logo">
+            <div class="logo-icon">🚀</div>
+            <div>
+                <h1>MoMo Truck</h1>
+                <span>MoMo Truck License System</span>
+            </div>
+        </div>
+
+        <div class="shield-badge">🔒 Secure Activation</div>
+
+        <h2 class="section-title">Activate Your License</h2>
+        <p class="section-sub">Enter your company API token to activate on this device.</p>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="input-group">
+            <label for="apiToken">Company API Token</label>
+            <input type="password" id="apiToken" placeholder="Paste your 80-character API token…" autocomplete="off"
+                spellcheck="false" />
+            <p class="help">You received this token when your subscription was created.</p>
+        </div>
+
+        <button class="btn btn-primary" id="activateBtn" onclick="activate()">
+            Activate License
+        </button>
+
+        <p class="footer-note">
+            This device will be cryptographically bound to your account.<br />
+            Hardware fingerprint will be recorded.
+        </p>
+    </div>
+
+    <script>
+        async function activate() {
+            const btn = document.getElementById('activateBtn');
+            const alert = document.getElementById('alert');
+            const token = document.getElementById('apiToken').value.trim();
+
+            if (!token) {
+                showAlert('Please enter your API token.', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Activating…';
+            hideAlert();
+
+            try {
+                const result = await window.licenseAPI.activate(token);
+                if (result.success) {
+                    showAlert('✓ License activated! Launching application…', 'success');
+                    setTimeout(() => window.licenseAPI.goToApp(), 1500);
+                } else {
+                    showAlert(result.message || 'Activation failed. Please try again.', 'error');
+                }
+            } catch (err) {
+                showAlert('Unexpected error: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Activate License';
+            }
+        }
+
+        function showAlert(msg, type) {
+            const el = document.getElementById('alert');
+            el.textContent = msg;
+            el.className = `alert ${type} show`;
+        }
+        function hideAlert() {
+            document.getElementById('alert').className = 'alert';
+        }
+
+        document.getElementById('apiToken').addEventListener('keydown', e => {
+            if (e.key === 'Enter') activate();
+        });
+    </script>
+</body>
+
+</html>

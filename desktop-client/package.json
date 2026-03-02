@@ -1,0 +1,69 @@
+{
+  "name": "momo-truck",
+  "productName": "MoMo Truck",
+  "version": "1.0.0",
+  "description": "Secure truck management software",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "jest --passWithNoTests",
+    "test:unit": "jest tests/unit",
+    "test:integration": "jest tests/integration",
+    "build": "electron-builder"
+  },
+  "keywords": [
+    "track-management",
+    "license",
+    "electron"
+  ],
+  "author": "MoMo Truck",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.9.1",
+    "jest": "^29.7.0",
+    "jest-mock-extended": "^3.0.5"
+  },
+  "dependencies": {
+    "axios": "^1.6.5",
+    "better-sqlite3": "^12.6.2",
+    "electron-store": "^8.2.0",
+    "node-forge": "^1.3.1",
+    "node-machine-id": "^1.1.12",
+    "systeminformation": "^5.21.25"
+  },
+  "build": {
+    "appId": "com.trackmanagement.client",
+    "productName": "MoMo Truck",
+    "files": [
+      "src/**/*",
+      "resources/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/",
+        "to": "resources/",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "resources/icon.ico"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ]
+  }
+}

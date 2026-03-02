@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline';" />
+    <title>MoMo Truck | License Locked</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --error: #f87171;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 50% at 50% 50%, #ef444415 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid #ef444430;
+            border-radius: 20px;
+            padding: 56px 48px;
+            width: 460px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 25px 60px #0008, 0 0 0 1px #ef444415;
+        }
+
+        .lock-icon {
+            font-size: 64px;
+            margin-bottom: 24px;
+            display: block;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--error);
+            margin-bottom: 12px;
+        }
+
+        .reason {
+            font-size: 15px;
+            color: var(--muted);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .reason-badge {
+            display: inline-block;
+            background: #ef444415;
+            border: 1px solid #ef444440;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            color: var(--error);
+            margin-bottom: 24px;
+            font-family: monospace;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .15s;
+            margin: 6px;
+        }
+
+        .btn:active {
+            transform: scale(.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #0ea5e9);
+            color: white;
+            box-shadow: 0 4px 20px #6366f130;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--muted);
+            color: var(--text);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #ffffff40;
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 28px 0;
+        }
+
+        .footer {
+            font-size: 12px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <span class="lock-icon">🔒</span>
+        <h2 id="title">Access Locked</h2>
+        <p class="reason" id="message">Your license could not be validated. Please reconnect to the internet and try
+            again.</p>
+        <div class="reason-badge" id="reasonCode">checking…</div>
+
+        <div>
+            <button class="btn btn-primary" id="refreshBtn" onclick="tryRefresh()">
+                🔄 Retry Validation
+            </button>
+            <button class="btn btn-outline" onclick="window.licenseAPI.goToActivation()">
+                🔑 Re-activate
+            </button>
+        </div>
+
+        <hr />
+        <p class="footer">MoMo Truck • Central License System v1.0</p>
+    </div>
+
+    <script>
+        const REASON_LABELS = {
+            no_license: 'No License Found',
+            tampered: 'License Tampered',
+            decrypt_failed: 'Decryption Failed',
+            fingerprint_mismatch: 'Device Mismatch',
+            expired: 'Subscription Expired',
+            time_rollback: 'Clock Manipulation Detected',
+            offline_grace_exceeded: 'Offline Limit Exceeded',
+            revoked: 'License Revoked',
+            corrupt_bundle: 'Corrupted License File',
+            error: 'Validation Error',
+        };
+
+        window.licenseAPI.onLockReason(({ reason, message }) => {
+            document.getElementById('reasonCode').textContent = REASON_LABELS[reason] ?? reason;
+            document.getElementById('message').textContent = message;
+        });
+
+        async function tryRefresh() {
+            const btn = document.getElementById('refreshBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Connecting…';
+
+            const result = await window.licenseAPI.refresh();
+            if (result.success) {
+                window.licenseAPI.goToApp();
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '🔄 Retry Validation';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoMo Truck | Verify OTP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --accent: #6366f1;
+            --text: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            width: 380px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        input {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+            font-size: 24px;
+            letter-spacing: 8px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+
+        .error {
+            color: #f87171;
+            font-size: 12px;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div class="logo">🔐</div>
+        <h1>Verify Identity</h1>
+        <p>Enter the 6-digit code sent to your email.</p>
+
+        <input type="text" id="otp" maxlength="6" placeholder="000000" autofocus>
+        <button onclick="doVerify()">Verify & Activate</button>
+        <div id="errorMessage" class="error"></div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const email = params.get('email');
+
+        async function doVerify() {
+            const otp = document.getElementById('otp').value;
+            const btn = document.querySelector('button');
+            const error = document.getElementById('errorMessage');
+
+            btn.disabled = true;
+            btn.textContent = 'Verifying...';
+            error.style.display = 'none';
+
+            try {
+                const result = await window.licenseAPI.verifyOtp(email, otp);
+                if (result.success) {
+                    window.location.href = 'app.html';
+                } else {
+                    error.textContent = result.message || 'Invalid or expired code';
+                    error.style.display = 'block';
+                }
+            } catch (e) {
+                error.textContent = 'An error occurred during verification';
+                error.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Verify & Activate';
+            }
+        }
+    </script>
+</body>
+
+</html>
